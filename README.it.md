@@ -1,13 +1,14 @@
 # Simple Robocopy
 
-**Un'interfaccia semplice per Robocopy di Windows**, pensata per le copie grandi verso un NAS: tante cartelle, tanti
-file, e la rete lenta se si copia con Esplora risorse.
+**Simple Robocopy** è un'interfaccia gratuita e open source per Robocopy, lo strumento di copia incluso in Windows.
+È fatta per chi sposta tanti file su un NAS e trova Esplora risorse troppo lento.
 
 *[Read in English](README.md)*
 
-Robocopy copia più file insieme (`/MT`), salta quelli già uguali e riprende una copia interrotta. Questo programma
-non copia niente da solo: costruisce la riga di Robocopy dai parametri che scegli, la lancia, legge il registro mentre
-la copia procede e te lo mostra.
+Robocopy copia più file insieme (`/MT`), salta quelli che ci sono già e riprende un lavoro interrotto, ma si usa dalla
+riga di comando, con decine di parametri da ricordare. Ci pensa Simple Robocopy: scegli origine e destinazione, decidi
+cosa fare e segui l'avanzamento. Il programma non copia niente da solo, lancia Robocopy per te, e il comando esatto è
+sempre a schermo: niente di nascosto.
 
 - **Cartelle** di origine e di destinazione, anche di rete (`\\nas\condivisione\cartella`).
 - **Modi**: copia, **sincronizza**, copia senza cartelle vuote, **specchio** (la destinazione diventa uguale
