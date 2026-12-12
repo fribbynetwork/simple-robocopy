@@ -1,0 +1,10 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+# Dati del programma, accanto all'eseguibile
+simple-robocopy.json
+simple-robocopy.json.tmp
+cronologia.json
+cronologia.json.tmp
+registri/
+EBWebView/

@@ -1,0 +1,296 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Robocopy</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="lato">
+    <div class="marchio"><img class="logo" src="img/icona.svg" alt=""> Simple Robocopy</div>
+    <button id="nuovo" class="primario" data-i="side.new"></button>
+    <ul id="elenco-profili"></ul>
+    <div class="spazio"></div>
+    <button id="b-cancella" data-i="side.delete"></button>
+    <button id="b-cronologia" data-i="side.history"></button>
+    <button id="b-nas" data-i="side.nas"></button>
+    <button id="b-impostazioni" data-i="side.settings"></button>
+  </aside>
+
+  <main id="centro">
+    <section id="modulo">
+      <div id="vuoto" hidden>
+        <h2 data-i="empty.title"></h2>
+        <p data-i="empty.text"></p>
+      </div>
+
+      <div id="scheda" hidden>
+        <div class="griglia">
+          <!-- Cartelle -->
+          <fieldset class="riquadro largo">
+            <legend data-i="f.folders"></legend>
+            <label class="riga-nome"><span data-i="f.name"></span>
+              <input type="text" data-campo="nome" autocomplete="off">
+              <button id="b-duplica" class="piccolo" data-i="f.duplicate"></button>
+              <button id="b-elimina" class="piccolo pericolo" data-i="f.delete"></button>
+            </label>
+            <div class="percorsi">
+              <label>
+                <span data-i="f.source"></span>
+                <span class="con-pulsante">
+                  <input type="text" data-campo="origine" spellcheck="false" autocomplete="off" placeholder="D:\Foto  oppure  \\nas\foto">
+                  <button class="piccolo sfoglia" data-per="origine" data-i="f.browse"></button>
+                </span>
+              </label>
+              <label>
+                <span data-i="f.dest"></span>
+                <span class="con-pulsante">
+                  <input type="text" data-campo="destinazione" spellcheck="false" autocomplete="off" placeholder="\\nas\backup\foto">
+                  <button class="piccolo sfoglia" data-per="destinazione" data-i="f.browse"></button>
+                </span>
+              </label>
+            </div>
+            <div class="modi">
+              <label class="modo"><input type="radio" name="modo" value="copia" data-campo="modo"><b data-i="m.copy"></b><small data-i="m.copy_d"></small></label>
+              <label class="modo"><input type="radio" name="modo" value="sincronizza" data-campo="modo"><b data-i="m.sync"></b><small data-i="m.sync_d"></small></label>
+              <label class="modo"><input type="radio" name="modo" value="senzaVuote" data-campo="modo"><b data-i="m.nonempty"></b><small data-i="m.nonempty_d"></small></label>
+              <label class="modo pericolo-modo"><input type="radio" name="modo" value="specchio" data-campo="modo"><b data-i="m.mirror"></b><small data-i="m.mirror_d"></small></label>
+              <label class="modo pericolo-modo"><input type="radio" name="modo" value="sposta" data-campo="modo"><b data-i="m.move"></b><small data-i="m.move_d"></small></label>
+            </div>
+            <p id="avviso-modo" class="avviso" hidden></p>
+          </fieldset>
+
+          <!-- Prestazioni -->
+          <fieldset class="riquadro">
+            <legend data-i="f.perf"></legend>
+            <div class="preset">
+              <span data-i="f.preset"></span>
+              <button id="p-nas" class="piccolo" data-i="f.preset_nas"></button>
+              <button id="p-locale" class="piccolo" data-i="f.preset_local"></button>
+              <span class="spazio"></span>
+              <button id="b-test" class="piccolo" data-i="test.open"></button>
+            </div>
+            <div class="campo-thread">
+              <span data-i="f.threads"></span>
+              <select id="thread-modo">
+                <option value="auto" data-i="f.threads_auto"></option>
+                <option value="manuale" data-i="f.threads_manual"></option>
+              </select>
+              <input id="thread-n" type="number" min="1" max="128" step="1">
+            </div>
+            <small id="thread-info" class="nota"></small>
+            <div class="due">
+              <label><span data-i="f.retries"></span><input type="number" min="0" max="1000" data-campo="tentativi"></label>
+              <label><span data-i="f.wait"></span><input type="number" min="0" max="3600" data-campo="attesa"></label>
+            </div>
+            <label class="casella"><input type="checkbox" data-campo="fft"><span><b data-i="f.fft"></b><small data-i="f.fft_d"></small></span></label>
+            <label class="casella"><input type="checkbox" data-campo="nonBufferizzato"><span><b data-i="f.unbuf"></b><small data-i="f.unbuf_d"></small></span></label>
+            <label class="casella"><input type="checkbox" data-campo="riprendibile"><span><b data-i="f.restart"></b><small data-i="f.restart_d"></small></span></label>
+            <label class="casella" id="riga-compress"><input type="checkbox" data-campo="compressione"><span><b data-i="f.compress"></b><small id="compress-d"></small></span></label>
+            <label><span data-i="f.throttle"></span><input type="number" min="0" max="10000" data-campo="banda"></label>
+          </fieldset>
+
+          <!-- Filtri -->
+          <fieldset class="riquadro">
+            <legend data-i="f.filters"></legend>
+            <label><span data-i="f.xd"></span><textarea rows="3" data-campo="escludiCartelle" spellcheck="false" placeholder="node_modules&#10;.git&#10;Thumbs.db"></textarea></label>
+            <label><span data-i="f.xf"></span><textarea rows="3" data-campo="escludiFile" spellcheck="false" placeholder="*.tmp&#10;*.bak"></textarea></label>
+            <div class="due">
+              <label><span data-i="f.minage"></span><input type="number" min="0" data-campo="etaMin"></label>
+              <label><span data-i="f.maxage"></span><input type="number" min="0" data-campo="etaMax"></label>
+              <label><span data-i="f.minsize"></span><input type="number" min="0" data-campo="dimMin"></label>
+              <label><span data-i="f.maxsize"></span><input type="number" min="0" data-campo="dimMax"></label>
+            </div>
+            <label class="casella"><input type="checkbox" data-campo="soloPiuNuovi"><span><b data-i="f.xo"></b><small data-i="f.xo_d"></small></span></label>
+            <label class="casella"><input type="checkbox" data-campo="saltaGiunzioni"><span><b data-i="f.xj"></b><small data-i="f.xj_d"></small></span></label>
+          </fieldset>
+
+          <!-- Controlli e altro -->
+          <fieldset class="riquadro">
+            <legend data-i="f.checks"></legend>
+            <label class="casella"><input type="checkbox" data-campo="contaPrima"><span><b data-i="f.count"></b><small data-i="f.count_d"></small></span></label>
+            <div class="verifica">
+              <b data-i="f.verify"></b>
+              <label class="casella"><input type="radio" name="verifica" value="no" data-campo="verifica"><span><b data-i="v.no"></b><small data-i="v.no_d"></small></span></label>
+              <label class="casella"><input type="radio" name="verifica" value="veloce" data-campo="verifica"><span><b data-i="v.quick"></b><small data-i="v.quick_d"></small></span></label>
+              <label class="casella"><input type="radio" name="verifica" value="hash" data-campo="verifica"><span><b data-i="v.hash"></b><small data-i="v.hash_d"></small></span></label>
+            </div>
+            <label><span data-i="f.attrs"></span>
+              <select data-campo="copia">
+                <option value="DAT" data-i="a.dat"></option>
+                <option value="DATS" data-i="a.dats"></option>
+                <option value="DATSOU" data-i="a.datsou"></option>
+              </select>
+            </label>
+            <label><span data-i="f.extra"></span><input type="text" data-campo="extra" spellcheck="false" autocomplete="off" placeholder="/XA:H /LEV:3"></label>
+          </fieldset>
+
+          <!-- Pianificazione -->
+          <fieldset class="riquadro">
+            <legend data-i="f.schedule"></legend>
+            <label class="casella"><input type="checkbox" data-campo="pianificazione.attiva"><span><b data-i="s.on"></b><small data-i="s.on_d"></small></span></label>
+            <div id="pian-campi">
+              <label><span data-i="s.freq"></span>
+                <select data-campo="pianificazione.frequenza">
+                  <option value="giorno" data-i="s.day"></option>
+                  <option value="settimana" data-i="s.week"></option>
+                  <option value="mese" data-i="s.month"></option>
+                  <option value="ore" data-i="s.hours"></option>
+                </select>
+              </label>
+              <label><span data-i="s.time"></span><input type="time" data-campo="pianificazione.ora"></label>
+              <div id="pian-settimana" class="giorni"></div>
+              <label id="pian-mese"><span data-i="s.dom"></span><input type="number" min="1" max="31" data-campo="pianificazione.giornoMese"></label>
+              <label id="pian-ore"><span data-i="s.every"></span><input type="number" min="1" max="23" data-campo="pianificazione.ogniOre"></label>
+            </div>
+            <div class="azioni-pian">
+              <button id="b-pian" class="piccolo" data-i="s.apply"></button>
+              <small id="pian-stato" class="nota"></small>
+            </div>
+            <small class="nota" data-i="s.note"></small>
+          </fieldset>
+
+          <!-- Comando -->
+          <fieldset class="riquadro largo">
+            <legend data-i="f.command"></legend>
+            <div class="comando-riga">
+              <code id="comando"></code>
+              <button id="b-copia-comando" class="piccolo" data-i="f.copy"></button>
+            </div>
+            <small class="nota" data-i="f.command_d"></small>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section id="esecuzione">
+      <div class="barra-azioni">
+        <button id="b-prova" data-i="run.dry"></button>
+        <button id="b-avvia" class="primario" data-i="run.start"></button>
+        <button id="b-stop" class="pericolo" data-i="run.stop" hidden></button>
+        <span id="fase" class="fase"></span>
+        <span class="spazio"></span>
+        <button id="b-apri-log" class="piccolo" data-i="run.open_log" hidden></button>
+      </div>
+      <div class="avanzamento">
+        <div id="barra"><div id="barra-piena"></div></div>
+        <div id="numeri" class="numeri"></div>
+      </div>
+      <div id="corrente" class="corrente"></div>
+      <div id="risultato" class="risultato" hidden></div>
+      <pre id="registro"></pre>
+    </section>
+  </main>
+</div>
+
+<!-- Conferma -->
+<dialog id="conferma">
+  <h2 id="c-titolo"></h2>
+  <p id="c-testo"></p>
+  <label id="c-casella-riga" class="casella" hidden><input type="checkbox" id="c-casella"><span id="c-casella-testo"></span></label>
+  <div class="azioni">
+    <button id="c-no" data-i="dlg.cancel"></button>
+    <button id="c-si" class="primario" data-i="dlg.ok"></button>
+  </div>
+</dialog>
+
+<!-- Impostazioni -->
+<dialog id="impostazioni">
+  <h2 data-i="side.settings"></h2>
+  <label><span data-i="set.lang"></span>
+    <select id="i-lingua">
+      <option value="auto" data-i="set.auto"></option>
+      <option value="it">Italiano</option>
+      <option value="en">English</option>
+    </select>
+  </label>
+  <label><span data-i="set.theme"></span>
+    <select id="i-tema">
+      <option value="auto" data-i="set.auto"></option>
+      <option value="light" data-i="set.light"></option>
+      <option value="dark" data-i="set.dark"></option>
+    </select>
+  </label>
+  <div id="i-info" class="info"></div>
+  <div class="azioni">
+    <button id="i-apri-registri" data-i="set.open_logs"></button>
+    <button id="i-chiudi" class="primario" data-i="dlg.close"></button>
+  </div>
+</dialog>
+
+<!-- Cronologia -->
+<dialog id="cronologia" class="larga">
+  <h2 data-i="side.history"></h2>
+  <div id="cr-elenco" class="elenco-cr"></div>
+  <div class="azioni"><button id="cr-chiudi" class="primario" data-i="dlg.close"></button></div>
+</dialog>
+
+<!-- NAS -->
+<dialog id="nas" class="larga">
+  <h2 data-i="side.nas"></h2>
+  <p class="nota" data-i="nas.intro"></p>
+  <div class="due-colonne">
+    <ul id="nas-elenco" class="elenco-nas"></ul>
+    <form id="nas-form" autocomplete="off">
+      <label><span data-i="nas.name"></span><input id="nas-nome" type="text"></label>
+      <label><span data-i="nas.server"></span><input id="nas-server" type="text" spellcheck="false" placeholder="nas  oppure  192.168.1.20"></label>
+      <label><span data-i="nas.share"></span><input id="nas-condivisione" type="text" spellcheck="false" placeholder="backup"></label>
+      <label><span data-i="nas.user"></span><input id="nas-utente" type="text" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i="nas.password"></span><input id="nas-password" type="password" autocomplete="new-password"></label>
+      <small class="nota" id="nas-nota-password"></small>
+      <p id="nas-esito" class="esito-nas" hidden></p>
+      <div class="azioni">
+        <button type="button" id="nas-prova" data-i="nas.test"></button>
+        <button type="button" id="nas-elimina" class="pericolo" data-i="f.delete"></button>
+        <button type="submit" class="primario" data-i="dlg.save"></button>
+      </div>
+    </form>
+  </div>
+  <details class="protocolli"><summary data-i="nas.protocols"></summary><div id="nas-protocolli"></div></details>
+  <div class="azioni"><button id="nas-chiudi" data-i="dlg.close"></button></div>
+</dialog>
+
+<!-- Cancella cartella veloce -->
+<dialog id="cancella" class="larga">
+  <h2 data-i="del.title"></h2>
+  <p class="nota" data-i="del.intro"></p>
+  <label><span data-i="del.folder"></span>
+    <span class="con-pulsante">
+      <input id="del-percorso" type="text" spellcheck="false" autocomplete="off" placeholder="\\nas\condivisione\cartella">
+      <button id="del-sfoglia" class="piccolo" data-i="f.browse"></button>
+      <button id="del-profilo" class="piccolo" data-i="del.use_dest"></button>
+    </span>
+  </label>
+  <div id="del-stato" class="del-stato"></div>
+  <div id="del-barra" class="barra-mini" hidden><div id="del-barra-piena"></div></div>
+  <div id="del-risultato" class="risultato" hidden></div>
+  <label id="del-conferma-riga" class="casella" hidden><input type="checkbox" id="del-conferma"><span id="del-conferma-testo"></span></label>
+  <div class="azioni">
+    <button id="del-conta" data-i="del.count"></button>
+    <button id="del-cancella" class="primario pericolo" data-i="del.delete" hidden></button>
+    <button id="del-stop" class="pericolo" data-i="run.stop" hidden></button>
+    <button id="del-chiudi" data-i="dlg.close"></button>
+  </div>
+</dialog>
+
+<!-- Test della destinazione -->
+<dialog id="test-dest" class="larga">
+  <h2 data-i="test.title"></h2>
+  <p class="nota" data-i="test.intro"></p>
+  <div id="test-righe" class="test-righe"></div>
+  <div id="test-conclusione" class="test-conclusione" hidden></div>
+  <div class="azioni">
+    <button id="test-usa" class="primario" hidden></button>
+    <button id="test-avvia" data-i="test.start"></button>
+    <button id="test-stop" class="pericolo" data-i="run.stop" hidden></button>
+    <button id="test-chiudi" data-i="dlg.close"></button>
+  </div>
+</dialog>
+
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

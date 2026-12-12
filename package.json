@@ -1,0 +1,16 @@
+{
+  "name": "simple-robocopy",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Simple Robocopy: a small Windows front-end for Robocopy, made for big copies to a NAS",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build --no-bundle",
+    "bundle": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "license": "GPL-3.0-or-later"
+}
