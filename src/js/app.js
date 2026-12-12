@@ -9,7 +9,7 @@ const $$ = (q) => [...document.querySelectorAll(q)];
 
 // ---------------------------------------------------------------- dati
 
-let dati = { versione: 1, profili: [], connessioni: [], impostazioni: { lingua: 'auto', tema: 'auto', ultimo: '' } };
+let dati = { versione: 1, profili: [], connessioni: [], impostazioni: { lingua: 'auto', tema: 'auto', ultimo: '', aggiornamenti: true, aggControllo: 0, aggSaltata: '' } };
 let sistema = {};
 let corrente = null; // il profilo aperto
 let timerSalva = null;
@@ -38,7 +38,7 @@ async function caricaDati() {
     if (testo.trim()) {
       const d = JSON.parse(testo);
       dati = Object.assign(dati, d);
-      dati.impostazioni = Object.assign({ lingua: 'auto', tema: 'auto', ultimo: '' }, d.impostazioni || {});
+      dati.impostazioni = Object.assign({ lingua: 'auto', tema: 'auto', ultimo: '', aggiornamenti: true, aggControllo: 0, aggSaltata: '' }, d.impostazioni || {});
       dati.profili = Array.isArray(d.profili) ? d.profili : [];
       dati.connessioni = Array.isArray(d.connessioni) ? d.connessioni : [];
     }
@@ -83,9 +83,9 @@ const fmtN = (n) => Number(n).toLocaleString(lingua === 'it' ? 'it-IT' : 'en-US'
 function errTesto(e) {
   const s = String(e);
   const [codice, ...resto] = s.split('|');
-  if (codice === 'rete') {
+  if (codice === 'rete' || codice === 'agg') {
     const tipo = resto[0] || 'altro';
-    return t('err.rete_' + tipo, resto[1] || '');
+    return t('err.' + codice + '_' + tipo, resto.slice(1).join('|'));
   }
   if (codice === 'pian') {
     const k = 'err.pian_' + (resto[0] || '');
@@ -813,7 +813,10 @@ function collegaImpostazioni() {
   $('#b-impostazioni').onclick = () => {
     $('#i-lingua').value = dati.impostazioni.lingua;
     $('#i-tema').value = dati.impostazioni.tema;
+    $('#i-agg').checked = dati.impostazioni.aggiornamenti !== false;
+    $('#i-agg-esito').textContent = '';
     const righe = [
+      [t('info.version'), sistema.versione || '—'],
       [t('info.cpu'), sistema.processore || '—'],
       [t('info.logical'), sistema.logici || '—'],
       [t('info.robocopy'), sistema.robocopy ? t('info.robocopy_ok') : t('info.robocopy_no')],
@@ -826,11 +829,59 @@ function collegaImpostazioni() {
   $('#i-chiudi').onclick = () => $('#impostazioni').close();
   $('#i-lingua').onchange = () => { dati.impostazioni.lingua = $('#i-lingua').value; applicaLingua(); salvaPresto(); };
   $('#i-tema').onchange = () => { dati.impostazioni.tema = $('#i-tema').value; applicaTema(); salvaPresto(); };
+  $('#i-agg').onchange = () => { dati.impostazioni.aggiornamenti = $('#i-agg').checked; salvaPresto(); };
+  $('#i-agg-ora').onclick = () => controllaAggiornamenti(true);
   $('#i-apri-registri').onclick = () => {
     invoke('apri_percorso', { percorso: sistema.registri }).catch(() => mostraErrore('non_trovato'));
   };
   $('#b-cronologia').onclick = apriCronologia;
   $('#cr-chiudi').onclick = () => $('#cronologia').close();
+}
+
+// ---------------------------------------------------------------- aggiornamenti
+
+const GIORNO_MS = 24 * 3600 * 1000;
+
+/**
+ * Chiede a daticloud.it il numero dell'ultima versione. Da solo: all'avvio, se acceso e se l'ultimo
+ * controllo riuscito ha più di un giorno; la versione «saltata» non si ripropone. Con «Controlla ora»
+ * sempre, con l'esito scritto nelle impostazioni.
+ */
+async function controllaAggiornamenti(manuale) {
+  const imp = dati.impostazioni;
+  if (!manuale && (imp.aggiornamenti === false || Date.now() - (Number(imp.aggControllo) || 0) < GIORNO_MS)) return;
+  const esito = $('#i-agg-esito');
+  if (manuale) { esito.textContent = t('upd.checking'); $('#i-agg-ora').disabled = true; }
+  let r;
+  try {
+    r = await invoke('aggiornamento_controlla');
+  } catch (e) {
+    if (manuale) esito.textContent = errTesto(e);
+    return;
+  } finally {
+    $('#i-agg-ora').disabled = false;
+  }
+  imp.aggControllo = Date.now();
+  salvaPresto();
+  if (manuale) esito.textContent = r.nuova ? t('upd.available', r.ultima) : t('upd.latest', r.attuale);
+  if (r.nuova && (manuale || imp.aggSaltata !== r.ultima)) mostraAggiornamento(r);
+}
+
+function mostraAggiornamento(r) {
+  const d = $('#aggiorna');
+  if (d.open) return;
+  $('#agg-testo').textContent = t('upd.text', r.ultima, r.attuale);
+  $('#agg-scarica').onclick = () => {
+    d.close();
+    invoke('aggiornamento_apri', { lingua }).catch(mostraErrore);
+  };
+  $('#agg-dopo').onclick = () => d.close();
+  $('#agg-salta').onclick = () => {
+    dati.impostazioni.aggSaltata = r.ultima;
+    salvaPresto();
+    d.close();
+  };
+  d.showModal();
 }
 
 // ---------------------------------------------------------------- test della destinazione
@@ -1173,6 +1224,8 @@ async function avvia() {
   aggiornaStatoPian();
   aggiornaPulsanti();
   if (!sistema.robocopy) mostraErrore('no_robocopy');
+  // qualche secondo dopo l'apertura, per non rallentarla
+  setTimeout(() => controllaAggiornamenti(false), 3000);
 }
 
 window.addEventListener('DOMContentLoaded', avvia);

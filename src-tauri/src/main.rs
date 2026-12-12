@@ -2,6 +2,7 @@
 // In release niente finestra della console accanto all'app
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod aggiorna;
 mod dati;
 mod pianifica;
 mod prova;
@@ -19,6 +20,12 @@ use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+const PROGRAMMA: aggiorna::Programma = aggiorna::Programma {
+    nome: "simple-robocopy",
+    agente: "SimpleRobocopy",
+    variabile: "SIMPLE_ROBOCOPY_CHECKLAST",
+};
 
 #[derive(Default)]
 struct Stato {
@@ -70,8 +77,9 @@ fn robocopy_presente() -> bool {
 }
 
 #[tauri::command(async)]
-fn info_sistema() -> serde_json::Value {
+fn info_sistema(app: AppHandle) -> serde_json::Value {
     serde_json::json!({
+        "versione": app.package_info().version.to_string(),
         "processore": nome_processore(),
         "logici": std::thread::available_parallelism().map(|n| n.get()).unwrap_or(0),
         "compress": conosce_compress(),
@@ -248,6 +256,24 @@ fn apri_percorso(percorso: String) -> Result<(), String> {
         .map_err(|e| format!("avvio|{e}"))
 }
 
+/// Controllo degli aggiornamenti: l'ultima versione su daticloud.it e se è più nuova di questa
+#[tauri::command(async)]
+fn aggiornamento_controlla(app: AppHandle) -> Result<serde_json::Value, String> {
+    let attuale = app.package_info().version.to_string();
+    let ultima = aggiorna::ultima_versione(&PROGRAMMA, &attuale)?;
+    Ok(serde_json::json!({
+        "attuale": attuale,
+        "nuova": aggiorna::piu_nuova(&ultima, &attuale),
+        "ultima": ultima,
+    }))
+}
+
+/// Apre la pagina del programma su daticloud.it, nella lingua dell'interfaccia
+#[tauri::command]
+fn aggiornamento_apri(lingua: String) -> Result<(), String> {
+    aggiorna::apri_pagina(&aggiorna::pagina(&PROGRAMMA, &lingua))
+}
+
 /// Scelta di una cartella (la finestra di Windows)
 #[tauri::command(async)]
 fn scegli_cartella(app: AppHandle, iniziale: Option<String>) -> Option<String> {
@@ -303,7 +329,9 @@ fn main() {
             cronologia_leggi,
             cronologia_aggiungi,
             apri_percorso,
-            scegli_cartella
+            scegli_cartella,
+            aggiornamento_controlla,
+            aggiornamento_apri
         ])
         .on_window_event(|finestra, evento| {
             // Chiudendo la finestra si ferma anche la copia in corso

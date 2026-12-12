@@ -101,6 +101,16 @@ top
 damaged): it is better to give backups a dataset of their own than to change it for everything. `always` is meant for
 virtual machines and databases, not for file copies.
 
+## Update check
+
+Once a day, at startup, the program asks `https://www.daticloud.it/checklast/simple-robocopy` for the number of the
+latest version: a small text file that contains only the number. No data is sent: the server sees the IP address and,
+in the User-Agent, the program's name and version, as with any request to a website. If there is a newer version a
+window offers **Download** (it opens the program's page on daticloud.it, an address written in the program and never
+taken from the answer), **Later** or **Skip this version**. To update, put the new executable in place of the old one:
+the data next to it is kept. The check can be turned off in Settings, where there is also **Check now**. Scheduled
+copies never check.
+
 ## Where the data is
 
 Next to the program: `simple-robocopy.json` (profiles, NAS connections with encrypted passwords, settings),

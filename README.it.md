@@ -103,6 +103,16 @@ top
 corrente, ma ZFS non si rovina): conviene dedicare un dataset ai backup invece di cambiarlo per tutto. `always` serve
 per macchine virtuali e database, non per le copie di file.
 
+## Controllo degli aggiornamenti
+
+Una volta al giorno, all'avvio, il programma chiede a `https://www.daticloud.it/checklast/simple-robocopy` il numero
+dell'ultima versione: un piccolo file di testo che contiene solo il numero. Non invia dati: il server vede l'indirizzo
+IP e, nello User-Agent, nome e versione del programma, come per ogni richiesta a un sito. Se c'è una versione nuova
+una finestra propone **Scarica** (apre la pagina del programma su daticloud.it, un indirizzo scritto nel programma e
+mai preso dalla risposta), **Più tardi** o **Salta questa versione**. Per aggiornare si mette il nuovo eseguibile al
+posto del vecchio: i dati accanto restano. Il controllo si spegne nelle Impostazioni, dove c'è anche **Controlla
+ora**. Le copie pianificate non controllano mai.
+
 ## Dove stanno i dati
 
 Accanto al programma: `simple-robocopy.json` (profili, collegamenti NAS con le password cifrate, impostazioni),

@@ -214,10 +214,23 @@
       <option value="dark" data-i="set.dark"></option>
     </select>
   </label>
+  <label class="casella"><input type="checkbox" id="i-agg"><span><b data-i="upd.auto"></b><small data-i="upd.auto_d"></small></span></label>
+  <div class="azioni-pian"><button id="i-agg-ora" data-i="upd.check_now"></button><small id="i-agg-esito" class="nota"></small></div>
   <div id="i-info" class="info"></div>
   <div class="azioni">
     <button id="i-apri-registri" data-i="set.open_logs"></button>
     <button id="i-chiudi" class="primario" data-i="dlg.close"></button>
+  </div>
+</dialog>
+
+<!-- Nuova versione -->
+<dialog id="aggiorna">
+  <h2 data-i="upd.title"></h2>
+  <p id="agg-testo" class="testo-lungo"></p>
+  <div class="azioni">
+    <button id="agg-salta" data-i="upd.skip"></button>
+    <button id="agg-dopo" data-i="upd.later"></button>
+    <button id="agg-scarica" class="primario" data-i="upd.download" autofocus></button>
   </div>
 </dialog>
 
