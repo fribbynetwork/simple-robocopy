@@ -522,6 +522,8 @@ fn e_riga_errore(r: &str) -> bool {
 /// Una riga del registro. Le righe dei file sono «<tab>classe<tab><tab>dimensione<tab>percorso»; la classe è
 /// nella lingua di Windows ma quelle «in più» (che in specchio si cancellano) iniziano sempre con «*».
 fn analizza_riga(r: &str, c: &mut Contatori, elenco: Option<&mut Vec<String>>) {
+    // Con il limite di banda Robocopy scrive le percentuali sulla riga del file, separate da «\r»
+    let (r, avanzamento) = r.split_once('\r').unwrap_or((r, ""));
     if e_riga_errore(r) {
         c.errori += 1;
         if c.elenco_errori.len() < 200 {
@@ -548,6 +550,10 @@ fn analizza_riga(r: &str, c: &mut Contatori, elenco: Option<&mut Vec<String>>) {
             c.extra += 1;
         }
     } else {
+        // percentuali ferme prima di 100: il file è rimasto a metà (fermata o errore), non è copiato
+        if avanzamento.contains('%') && !avanzamento.contains("100%") {
+            return;
+        }
         c.copiati += 1;
         c.byte += dimensione;
         c.corrente = percorso.to_string();
@@ -635,7 +641,11 @@ fn passaggio(
     for a in argomenti(p, prova, thread) {
         cmd.arg(a);
     }
-    cmd.arg("/NP").arg("/BYTES").arg("/NJH").arg("/NDL").arg("/FP");
+    // Con /NP Robocopy ignora /IPG: con il limite di banda le percentuali vanno lasciate
+    if p.banda == 0 {
+        cmd.arg("/NP");
+    }
+    cmd.arg("/BYTES").arg("/NJH").arg("/NDL").arg("/FP");
     cmd.arg(format!("/UNILOG{}:{}", if pas.aggiungi_al_log { "+" } else { "" }, log.display()));
     cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     cmd.creation_flags(CREATE_NO_WINDOW);
@@ -648,8 +658,9 @@ fn passaggio(
     }
 
     let mut c = Contatori::default();
-    // nella prova a vuoto non si copia niente: nessun file è «in corso»
-    c.k = if prova { 0 } else if p.banda > 0 { 1 } else { thread as usize };
+    // nella prova a vuoto non si copia niente: nessun file è «in corso». Con il limite di banda la riga di un
+    // file si chiude solo quando è finito (le percentuali stanno in mezzo), quindi neanche lì
+    c.k = if prova || p.banda > 0 { 0 } else { thread as usize };
     c.ignora_extra = sincronizza;
     let mut elenco: Vec<String> = Vec::new();
     let mut nuove: Vec<String> = Vec::new();
@@ -686,8 +697,15 @@ fn passaggio(
         };
         for r in lettore.nuove_righe(finito) {
             analizza_riga(&r, &mut c, if prova { None } else { Some(&mut elenco) });
+            let r = r.split('\r').next().unwrap_or_default();
             if nuove.len() < 400 && !r.trim().is_empty() {
-                nuove.push(r);
+                nuove.push(r.to_string());
+            }
+        }
+        // con il limite di banda il file in corso si vede già nella riga non ancora chiusa
+        if p.banda > 0 && !finito {
+            if let Some(nome) = lettore.resto.split_once('\r').and_then(|(riga, _)| riga.rsplit_once('\t')) {
+                c.corrente = nome.1.trim().to_string();
             }
         }
         if finito {
@@ -858,5 +876,27 @@ pub fn senza_finestra(id: &str) -> i32 {
     match esito {
         Ok((r, _)) => r.codice,
         Err(_) => 98,
+    }
+}
+
+#[cfg(test)]
+mod prove {
+    use super::*;
+
+    /// Le righe come le scrive Robocopy senza /NP (limite di banda): le percentuali stanno sulla riga del file
+    #[test]
+    fn righe_con_le_percentuali() {
+        let mut c = Contatori::default();
+        let mut elenco = Vec::new();
+        for r in [
+            "\t    Nuovo file\t\t 1048576\tC:\\da\\due file 100%.bin\r 25%  \r 50%  \r 75%  \r100%  ",
+            "\t    Nuovo file\t\t       0\tC:\\da\\vuoto.txt",
+            "\t    Nuovo file\t\t 2097152\tC:\\da\\fermato 100%.bin\r 12%  \r 25%  ",
+        ] {
+            analizza_riga(r, &mut c, Some(&mut elenco));
+        }
+        assert_eq!(elenco, ["C:\\da\\due file 100%.bin", "C:\\da\\vuoto.txt"]);
+        assert_eq!((c.copiati, c.byte), (2, 1_048_576));
+        assert_eq!(c.finiti(), (2, 1_048_576));
     }
 }
