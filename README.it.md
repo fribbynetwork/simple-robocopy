@@ -137,5 +137,5 @@ Dopo modifiche ai soli file di `src/` si fa `touch src-tauri/src/main.rs` per ri
 
 ## Licenza
 
-GPL-3.0-or-later. Vedi [LICENSE](LICENSE). Robocopy è un programma di Microsoft incluso in Windows: questo programma lo
+© 2026 [fribbynetwork](https://www.fribbynetwork.net/). GPL-3.0-or-later: vedi [LICENSE](LICENSE). Robocopy è un programma di Microsoft incluso in Windows: questo programma lo
 lancia, non lo contiene.

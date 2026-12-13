@@ -229,3 +229,12 @@ dialog label { margin-bottom: 10px; }
 .barra-mini > div { height: 100%; width: 0; background: var(--errore); transition: width .25s; }
 #cancella .risultato { margin: 8px 0; }
 .con-pulsante button { white-space: nowrap; }
+
+/* Informazioni: nome, licenza, link e «Made in Bologna» come nei siti del network */
+.info-programma { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--testo2); }
+.info-programma b { color: var(--testo); font-size: 14px; }
+.info-programma a { color: var(--accento-fg); text-decoration: none; }
+.info-programma a:hover { text-decoration: underline; }
+.info-programma .fatto { display: flex; align-items: center; gap: 5px; }
+.info-programma .fatto img { width: 16px; height: 16px; }
+#impostazioni h3 { font-size: 14px; margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid var(--bordo); }

@@ -25,6 +25,7 @@ const PROGRAMMA: aggiorna::Programma = aggiorna::Programma {
     nome: "simple-robocopy",
     agente: "SimpleRobocopy",
     variabile: "SIMPLE_ROBOCOPY_CHECKLAST",
+    repo: "fribbynetwork/simple-robocopy",
 };
 
 #[derive(Default)]
@@ -268,10 +269,11 @@ fn aggiornamento_controlla(app: AppHandle) -> Result<serde_json::Value, String> 
     }))
 }
 
-/// Apre la pagina del programma su daticloud.it, nella lingua dell'interfaccia
+/// Apre uno degli indirizzi del programma (pagina su daticloud.it, licenza, codice, fribbynetwork.net)
 #[tauri::command]
-fn aggiornamento_apri(lingua: String) -> Result<(), String> {
-    aggiorna::apri_pagina(&aggiorna::pagina(&PROGRAMMA, &lingua))
+fn apri_sito(chiave: String, lingua: String) -> Result<(), String> {
+    let indirizzo = aggiorna::sito(&PROGRAMMA, &chiave, &lingua).ok_or_else(|| "sito".to_string())?;
+    aggiorna::apri_pagina(&indirizzo)
 }
 
 /// Scelta di una cartella (la finestra di Windows)
@@ -331,7 +333,7 @@ fn main() {
             apri_percorso,
             scegli_cartella,
             aggiornamento_controlla,
-            aggiornamento_apri
+            apri_sito
         ])
         .on_window_event(|finestra, evento| {
             // Chiudendo la finestra si ferma anche la copia in corso

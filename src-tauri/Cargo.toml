@@ -1,9 +1,9 @@
 [package]
 name = "simple-robocopy"
-version = "0.1.0"
+version = "0.1.1"
 description = "Simple Robocopy: a small Windows front-end for Robocopy"
 license = "GPL-3.0-or-later"
-authors = ["Simple Robocopy contributors"]
+authors = ["fribbynetwork"]
 edition = "2021"
 
 [build-dependencies]

@@ -816,7 +816,6 @@ function collegaImpostazioni() {
     $('#i-agg').checked = dati.impostazioni.aggiornamenti !== false;
     $('#i-agg-esito').textContent = '';
     const righe = [
-      [t('info.version'), sistema.versione || '—'],
       [t('info.cpu'), sistema.processore || '—'],
       [t('info.logical'), sistema.logici || '—'],
       [t('info.robocopy'), sistema.robocopy ? t('info.robocopy_ok') : t('info.robocopy_no')],
@@ -824,6 +823,7 @@ function collegaImpostazioni() {
       [t('info.data'), sistema.cartella || ''],
     ];
     $('#i-info').innerHTML = righe.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    $$('.versione-programma').forEach((e) => { e.textContent = sistema.versione || ''; });
     $('#impostazioni').showModal();
   };
   $('#i-chiudi').onclick = () => $('#impostazioni').close();
@@ -873,7 +873,7 @@ function mostraAggiornamento(r) {
   $('#agg-testo').textContent = t('upd.text', r.ultima, r.attuale);
   $('#agg-scarica').onclick = () => {
     d.close();
-    invoke('aggiornamento_apri', { lingua }).catch(mostraErrore);
+    invoke('apri_sito', { chiave: 'pagina', lingua }).catch(mostraErrore);
   };
   $('#agg-dopo').onclick = () => d.close();
   $('#agg-salta').onclick = () => {
@@ -1229,3 +1229,11 @@ async function avvia() {
 }
 
 window.addEventListener('DOMContentLoaded', avvia);
+
+// Link delle Informazioni: al Rust va solo il nome dell'indirizzo, gli indirizzi sono scritti lì
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('[data-sito]');
+  if (!a) return;
+  ev.preventDefault();
+  invoke('apri_sito', { chiave: a.dataset.sito, lingua }).catch(() => {});
+});

@@ -135,5 +135,5 @@ After editing only files under `src/`, touch `src-tauri/src/main.rs` so they are
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). Robocopy is a Microsoft program included in Windows: this program runs it,
+© 2026 [fribbynetwork](https://www.fribbynetwork.net/). GPL-3.0-or-later: see [LICENSE](LICENSE). Robocopy is a Microsoft program included in Windows: this program runs it,
 it does not contain it.
