@@ -182,6 +182,18 @@ label > span:first-child { color: var(--testo2); }
 dialog { border: 1px solid var(--bordo); border-radius: 12px; background: var(--pannello); color: var(--testo); box-shadow: var(--ombra); padding: 18px 20px; width: min(520px, 94vw); }
 dialog.larga { width: min(980px, 95vw); }
 dialog::backdrop { background: rgba(10, 15, 22, .5); }
+/* titolo con la X: resta in alto anche quando la finestra scorre (lo spazio in alto è nella testata) */
+dialog { padding-top: 0; }
+.testata {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 -20px 12px; padding: 14px 20px 10px; background: var(--pannello); border-bottom: 1px solid var(--bordo);
+}
+.testata h2 { flex: 1; margin: 0; }
+.x-chiudi {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; user-select: none;
+  font-size: 17px; line-height: 1; color: var(--testo2); border: 1px solid transparent; border-radius: 7px;
+}
+.x-chiudi:hover { color: var(--testo); border-color: var(--accento); }
 dialog label { margin-bottom: 10px; }
 #c-testo, .testo-lungo { white-space: pre-wrap; margin: 0 0 12px; }
 .azioni { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }

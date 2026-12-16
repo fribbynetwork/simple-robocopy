@@ -603,8 +603,9 @@ function sceltaLingua(impostata) {
   return (navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en';
 }
 
-/** Mette i testi negli elementi con data-i */
+/** Mette i testi negli elementi con data-i e i suggerimenti in quelli con data-i-title */
 function traduciPagina() {
   document.documentElement.lang = lingua;
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-i-title]').forEach((el) => { el.title = t(el.dataset.iTitle); });
 }

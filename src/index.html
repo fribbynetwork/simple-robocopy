@@ -188,7 +188,10 @@
 
 <!-- Conferma -->
 <dialog id="conferma">
-  <h2 id="c-titolo"></h2>
+  <div class="testata">
+    <h2 id="c-titolo"></h2>
+    <span class="x-chiudi" role="button" data-come="c-no" data-i-title="dlg.close">✕</span>
+  </div>
   <p id="c-testo"></p>
   <label id="c-casella-riga" class="casella" hidden><input type="checkbox" id="c-casella"><span id="c-casella-testo"></span></label>
   <div class="azioni">
@@ -199,7 +202,10 @@
 
 <!-- Impostazioni -->
 <dialog id="impostazioni">
-  <h2 data-i="side.settings"></h2>
+  <div class="testata">
+    <h2 data-i="side.settings"></h2>
+    <span class="x-chiudi" role="button" data-come="i-chiudi" data-i-title="dlg.close">✕</span>
+  </div>
   <label><span data-i="set.lang"></span>
     <select id="i-lingua">
       <option value="auto" data-i="set.auto"></option>
@@ -231,7 +237,10 @@
 
 <!-- Nuova versione -->
 <dialog id="aggiorna">
-  <h2 data-i="upd.title"></h2>
+  <div class="testata">
+    <h2 data-i="upd.title"></h2>
+    <span class="x-chiudi" role="button" data-come="agg-dopo" data-i-title="dlg.close">✕</span>
+  </div>
   <p id="agg-testo" class="testo-lungo"></p>
   <div class="azioni">
     <button id="agg-salta" data-i="upd.skip"></button>
@@ -242,14 +251,20 @@
 
 <!-- Cronologia -->
 <dialog id="cronologia" class="larga">
-  <h2 data-i="side.history"></h2>
+  <div class="testata">
+    <h2 data-i="side.history"></h2>
+    <span class="x-chiudi" role="button" data-come="cr-chiudi" data-i-title="dlg.close">✕</span>
+  </div>
   <div id="cr-elenco" class="elenco-cr"></div>
   <div class="azioni"><button id="cr-chiudi" class="primario" data-i="dlg.close"></button></div>
 </dialog>
 
 <!-- NAS -->
 <dialog id="nas" class="larga">
-  <h2 data-i="side.nas"></h2>
+  <div class="testata">
+    <h2 data-i="side.nas"></h2>
+    <span class="x-chiudi" role="button" data-come="nas-chiudi" data-i-title="dlg.close">✕</span>
+  </div>
   <p class="nota" data-i="nas.intro"></p>
   <div class="due-colonne">
     <ul id="nas-elenco" class="elenco-nas"></ul>
@@ -274,7 +289,10 @@
 
 <!-- Cancella cartella veloce -->
 <dialog id="cancella" class="larga">
-  <h2 data-i="del.title"></h2>
+  <div class="testata">
+    <h2 data-i="del.title"></h2>
+    <span class="x-chiudi" role="button" data-come="del-chiudi" data-i-title="dlg.close">✕</span>
+  </div>
   <p class="nota" data-i="del.intro"></p>
   <label><span data-i="del.folder"></span>
     <span class="con-pulsante">
@@ -297,7 +315,10 @@
 
 <!-- Test della destinazione -->
 <dialog id="test-dest" class="larga">
-  <h2 data-i="test.title"></h2>
+  <div class="testata">
+    <h2 data-i="test.title"></h2>
+    <span class="x-chiudi" role="button" data-come="test-chiudi" data-i-title="dlg.close">✕</span>
+  </div>
   <p class="nota" data-i="test.intro"></p>
   <div id="test-righe" class="test-righe"></div>
   <div id="test-conclusione" class="test-conclusione" hidden></div>

@@ -7,6 +7,14 @@ const listen = TAURI.event.listen;
 const $ = (q) => document.querySelector(q);
 const $$ = (q) => [...document.querySelectorAll(q)];
 
+// La X in alto a destra fa come il pulsante indicato in data-come («Chiudi», «Annulla» o «Più tardi»)
+document.addEventListener('click', (e) => {
+  const x = e.target.closest('.x-chiudi');
+  if (!x) return;
+  const pulsante = document.getElementById(x.dataset.come);
+  if (pulsante) pulsante.click(); else x.closest('dialog').close();
+});
+
 // ---------------------------------------------------------------- dati
 
 let dati = { versione: 1, profili: [], connessioni: [], impostazioni: { lingua: 'auto', tema: 'auto', ultimo: '', aggiornamenti: true, aggControllo: 0, aggSaltata: '' } };
