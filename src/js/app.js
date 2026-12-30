@@ -70,7 +70,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 function fmtByte(n) {
   if (!isFinite(n) || n < 0) n = 0;
-  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const u = lingua === 'fr' ? ['o', 'Ko', 'Mo', 'Go', 'To'] : ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
   while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
   return (i === 0 ? String(Math.round(n)) : n.toFixed(n >= 100 ? 0 : 1)) + ' ' + u[i];
@@ -85,7 +85,7 @@ function fmtDurata(ms) {
   return s + ' s';
 }
 
-const fmtN = (n) => Number(n).toLocaleString(lingua === 'it' ? 'it-IT' : 'en-US');
+const fmtN = (n) => Number(n).toLocaleString(LINGUE[lingua]);
 
 /** Un errore del programma («codice» o «codice|argomento») nella lingua scelta */
 function errTesto(e) {

@@ -41,7 +41,7 @@
               <label>
                 <span data-i="f.source"></span>
                 <span class="con-pulsante">
-                  <input type="text" data-campo="origine" spellcheck="false" autocomplete="off" placeholder="D:\Foto  oppure  \\nas\foto">
+                  <input type="text" data-campo="origine" spellcheck="false" autocomplete="off" data-i-ph="ph.source">
                   <button class="piccolo sfoglia" data-per="origine" data-i="f.browse"></button>
                 </span>
               </label>
@@ -211,6 +211,10 @@
       <option value="auto" data-i="set.auto"></option>
       <option value="it">Italiano</option>
       <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="nl">Nederlands</option>
     </select>
   </label>
   <label><span data-i="set.theme"></span>
@@ -270,7 +274,7 @@
     <ul id="nas-elenco" class="elenco-nas"></ul>
     <form id="nas-form" autocomplete="off">
       <label><span data-i="nas.name"></span><input id="nas-nome" type="text"></label>
-      <label><span data-i="nas.server"></span><input id="nas-server" type="text" spellcheck="false" placeholder="nas  oppure  192.168.1.20"></label>
+      <label><span data-i="nas.server"></span><input id="nas-server" type="text" spellcheck="false" data-i-ph="ph.nas"></label>
       <label><span data-i="nas.share"></span><input id="nas-condivisione" type="text" spellcheck="false" placeholder="backup"></label>
       <label><span data-i="nas.user"></span><input id="nas-utente" type="text" spellcheck="false" autocomplete="off"></label>
       <label><span data-i="nas.password"></span><input id="nas-password" type="password" autocomplete="new-password"></label>
@@ -296,7 +300,7 @@
   <p class="nota" data-i="del.intro"></p>
   <label><span data-i="del.folder"></span>
     <span class="con-pulsante">
-      <input id="del-percorso" type="text" spellcheck="false" autocomplete="off" placeholder="\\nas\condivisione\cartella">
+      <input id="del-percorso" type="text" spellcheck="false" autocomplete="off" data-i-ph="ph.folder">
       <button id="del-sfoglia" class="piccolo" data-i="f.browse"></button>
       <button id="del-profilo" class="piccolo" data-i="del.use_dest"></button>
     </span>
@@ -331,6 +335,10 @@
 </dialog>
 
 <script src="js/i18n.js"></script>
+<script src="js/lingue/es.js"></script>
+<script src="js/lingue/fr.js"></script>
+<script src="js/lingue/de.js"></script>
+<script src="js/lingue/nl.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

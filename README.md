@@ -48,7 +48,7 @@ the exact command is always on screen, so nothing is hidden.
   already connected in Windows (even as a `Z:` drive) nothing is needed.
 - **History** of the copies made and Robocopy's **log** for each.
 - The Robocopy command about to run is always visible and can be copied.
-- Portable: data lives next to the program. Light, dark or automatic theme. Italian and English.
+- Portable: data lives next to the program. Light, dark or automatic theme. Italian, English, Spanish, French, German and Dutch.
 
 ## The hash check
 
@@ -116,6 +116,9 @@ copies never check.
 Next to the program: `simple-robocopy.json` (profiles, NAS connections with encrypted passwords, settings),
 `cronologia.json`, the `registri\` folder (one log per copy, in UTF-16 as Robocopy writes them) and `EBWebView\` (the
 web engine).
+
+`finestra.json` remembers the window: size, position and whether it was maximized. Delete it and the program opens with
+its initial size again.
 
 ## Platforms
 

@@ -48,7 +48,7 @@ sempre a schermo: niente di nascosto.
   computer. Se il NAS è già collegato a Windows (anche come unità `Z:`) non serve niente.
 - **Cronologia** delle copie fatte e **registro** di Robocopy per ognuna.
 - Il comando di Robocopy che si sta per eseguire è sempre visibile e si può copiare.
-- Portatile: i dati stanno accanto al programma. Tema chiaro, scuro o automatico. Italiano e inglese.
+- Portatile: i dati stanno accanto al programma. Tema chiaro, scuro o automatico. Italiano, inglese, spagnolo, francese, tedesco e olandese.
 
 ## Il controllo con hash
 
@@ -118,6 +118,9 @@ ora**. Le copie pianificate non controllano mai.
 Accanto al programma: `simple-robocopy.json` (profili, collegamenti NAS con le password cifrate, impostazioni),
 `cronologia.json`, la cartella `registri\` (un registro per copia, in UTF-16 come li scrive Robocopy) e `EBWebView\`
 (il motore web).
+
+`finestra.json` ricorda com'era la finestra: misure, posizione e se era massimizzata. Cancellandolo, il programma si
+riapre con le misure di partenza.
 
 ## Sistemi
 

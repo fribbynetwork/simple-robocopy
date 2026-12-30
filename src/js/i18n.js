@@ -3,6 +3,9 @@
 const T = {
   it: {
     'side.new': '+ Nuovo profilo',
+    'ph.source': 'D:\\Foto  oppure  \\\\nas\\foto',
+    'ph.nas': 'nas  oppure  192.168.1.20',
+    'ph.folder': '\\\\nas\\condivisione\\cartella',
     'side.delete': 'Cancella cartella veloce…',
     'del.title': 'Cancella cartella veloce',
     'del.intro': 'Cancella una cartella con tutto il suo contenuto usando molti thread insieme: sul NAS è molto più veloce di Esplora risorse, che cancella un file alla volta e per ognuno aspetta la rete. Non passa dal Cestino: i file sono persi per sempre. Non cancella dischi o condivisioni intere né le cartelle di sistema.',
@@ -296,6 +299,9 @@ const T = {
   },
   en: {
     'side.new': '+ New profile',
+    'ph.source': 'D:\\Photos  or  \\\\nas\\photos',
+    'ph.nas': 'nas  or  192.168.1.20',
+    'ph.folder': '\\\\nas\\share\\folder',
     'side.delete': 'Fast folder delete…',
     'del.title': 'Fast folder delete',
     'del.intro': 'Deletes a folder with all its contents using many threads at once: on a NAS it is much faster than File Explorer, which deletes one file at a time and waits for the network on each. It does not go to the Recycle Bin: files are gone for good. It does not delete whole disks or shares or system folders.',
@@ -589,23 +595,28 @@ const T = {
   }
 };
 
-let lingua = 'it';
+// Le lingue dell'interfaccia, con il formato di date e numeri. I testi delle altre stanno in js/lingue/
+const LINGUE = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', nl: 'nl-NL' };
+let lingua = 'en';
 
 /** Il testo di una chiave; {0}, {1}… sono sostituiti dagli argomenti */
 function t(chiave, ...arg) {
-  let s = (T[lingua] && T[lingua][chiave]) ?? T.it[chiave] ?? chiave;
+  let s = (T[lingua] && T[lingua][chiave]) ?? T.en[chiave] ?? chiave;
   arg.forEach((a, i) => { s = s.split('{' + i + '}').join(String(a)); });
   return s;
 }
 
+/** «auto» segue la lingua del sistema; se il programma non ce l'ha, inglese */
 function sceltaLingua(impostata) {
-  if (impostata === 'it' || impostata === 'en') return impostata;
-  return (navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en';
+  if (LINGUE[impostata]) return impostata;
+  const sistema = (navigator.language || 'en').toLowerCase().split('-')[0];
+  return LINGUE[sistema] ? sistema : 'en';
 }
 
 /** Mette i testi negli elementi con data-i e i suggerimenti in quelli con data-i-title */
 function traduciPagina() {
   document.documentElement.lang = lingua;
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-i-ph]').forEach((el) => { el.placeholder = t(el.dataset.iPh); });
   document.querySelectorAll('[data-i-title]').forEach((el) => { el.title = t(el.dataset.iTitle); });
 }

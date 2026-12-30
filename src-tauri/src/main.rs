@@ -4,6 +4,7 @@
 
 mod aggiorna;
 mod dati;
+mod finestra;
 mod pianifica;
 mod prova;
 mod rete;
@@ -309,7 +310,7 @@ fn main() {
                 .center()
                 .focused(true)
                 .data_directory(dati::cartella_dati());
-            finestra.build()?;
+            finestra::apri(finestra, dati::cartella_dati())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
